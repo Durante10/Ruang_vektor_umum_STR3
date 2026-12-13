@@ -24,8 +24,6 @@ pub fn advance<const N: usize>(
 /// Find a stationary distribution of a two-state chain by power iteration.
 /// A chain with two absorbing states keeps the uniform starting distribution.
 pub fn stationary(transition: Transition) -> Distribution {
-    // Power the transition matrix by repeated squaring so slow chains converge
-    // without losing precision to floating-point stalling near 1.0.
     let mut power = transition;
 
     for _ in 0..1024 {
