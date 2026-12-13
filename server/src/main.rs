@@ -20,7 +20,7 @@ use std::{
     time::{Duration, Instant},
 };
 use tokio::sync::Semaphore;
-use tower_http::services::ServeDir;
+use tower_http::{services::ServeDir, set_header::SetResponseHeaderLayer};
 
 const SESSION_COOKIE: &str = "vector_valley_session_sprint03_student";
 const SESSION_TTL: Duration = Duration::from_secs(8 * 60 * 60);
@@ -188,6 +188,11 @@ async fn main() {
         .route("/api/progress", post(save_progress))
         .route("/api/battle-logs", get(battle_logs))
         .fallback_service(ServeDir::new(&public_dir))
+        // Selama pengembangan: browser tidak boleh menyimpan cache
+        .layer(SetResponseHeaderLayer::overriding(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("no-store"),
+        ))
         .with_state(Arc::new(AppState {
             db: Mutex::new(conn),
             sessions: Mutex::new(HashMap::new()),
